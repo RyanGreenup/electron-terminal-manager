@@ -1,45 +1,44 @@
 @import "@ui-sdk/core/layer.css";
+@import "@fontsource-variable/geist";
+@import "./theme.css";
 
 body {
   margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
-  text-align: center;
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  font-family: var(--ui-font-sans);
+  font-size: var(--ui-font-size);
+  -webkit-font-smoothing: antialiased;
 }
 
 nav {
-  padding: 1rem;
-  background-color: #282c34;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  height: 3.5rem;
+  padding-inline: max(1rem, calc((100% - 72rem) / 2));
+  border-bottom: 1px solid var(--ui-border);
+  background: color-mix(in oklab, var(--ui-background) 95%, transparent);
+  backdrop-filter: blur(8px);
 }
 
 nav > a {
-  display: inline-block;
-  margin: 0 0.125rem;
-  padding: 0.4rem 0.75rem;
-  border-radius: 0.5rem;
-  color: #93c5fd;
-  font-weight: 600;
+  color: var(--ui-muted-foreground);
+  font-weight: 500;
   text-decoration: none;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+  transition: color 150ms;
 }
 
-nav > a:hover {
-  background-color: rgb(255 255 255 / 10%);
-  color: #dbeafe;
+nav > a:hover,
+nav > a[data-status="active"] {
+  color: var(--ui-foreground);
 }
 
 main {
   padding: 3rem 1rem;
-}
-
-.logo {
-  animation: logo-spin infinite 20s linear;
-  height: 24vmin;
-  pointer-events: none;
 }
 
 .increment {
@@ -49,60 +48,72 @@ main {
 }
 
 main a {
-  color: #1d5f91;
-  font-weight: 600;
-  text-decoration-color: #7bb6df;
-  text-decoration-thickness: 0.1em;
-  text-underline-offset: 0.2em;
-  transition: color 150ms ease;
-}
-
-main a:hover {
-  color: #123f63;
+  font-weight: 500;
+  text-underline-offset: 4px;
 }
 
 a:focus-visible {
-  outline: 3px solid #0284c7;
-  outline-offset: 3px;
-  border-radius: 0.2rem;
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 3px var(--ui-ring);
 }
 
 .showcase {
   max-width: 72rem;
   margin: 0 auto;
-  padding: 2rem 1rem 4rem;
-  text-align: start;
+  padding: 2.5rem 1rem 4rem;
 }
 
 .showcase-header {
   margin-bottom: 2rem;
-  text-align: center;
+}
+
+.showcase-header h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.showcase-header p {
+  margin: 0;
+  color: var(--ui-muted-foreground);
+  font-size: 1rem;
 }
 
 .showcase-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .card {
-  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: 1.5rem;
   border: 1px solid var(--ui-border);
-  border-radius: calc(var(--ui-radius) * 2);
+  border-radius: calc(var(--ui-radius) + 4px);
+  background: var(--ui-background);
+  box-shadow: var(--shadow-sm);
 }
 
-.card h2 {
-  margin: 0 0 1rem;
+.card-header {
+  display: grid;
+  gap: 0.375rem;
+  padding-inline: 1.5rem;
+}
+
+.card-header h2 {
+  margin: 0;
   font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.card-header p {
+  margin: 0;
+  color: var(--ui-muted-foreground);
 }
 
 .card-body {
@@ -110,6 +121,7 @@ a:focus-visible {
   flex-direction: column;
   gap: 1rem;
   align-items: flex-start;
+  padding-inline: 1.5rem;
 }
 
 .card.tall {
@@ -126,6 +138,7 @@ a:focus-visible {
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
+  font-weight: 500;
 }
 
 .calendar-nav {

@@ -166,10 +166,15 @@ function FileTreeItem(props: { readonly node: FileNode }) {
   );
 }
 
-function Card(props: ParentProps<{ readonly title: string; readonly class?: string }>) {
+function Card(
+  props: ParentProps<{ readonly title: string; readonly description: string; readonly class?: string }>,
+) {
   return (
     <section class={['card', props.class]}>
-      <h2>{props.title}</h2>
+      <div class="card-header">
+        <h2>{props.title}</h2>
+        <p>{props.description}</p>
+      </div>
       <div class="card-body">{props.children}</div>
     </section>
   );
@@ -181,18 +186,18 @@ export default function Showcase() {
   return (
     <div class="showcase">
       <header class="showcase-header">
-        <h1>ui-sdk component showcase</h1>
-        <p>Default ui-sdk components with the stock web.css look. Everything here is interactive.</p>
+        <h1>Components</h1>
+        <p>ui-sdk components themed to look like shadcn/ui. Everything here is interactive.</p>
       </header>
 
       <div class="showcase-grid">
-        <Card title="Tree" class="tall">
+        <Card title="Tree" description="Expand folders with the arrow keys or a click." class="tall">
           <Tree aria-label="Project files" defaultExpanded={['src', 'src/components']}>
             <For each={files}>{(node) => <FileTreeItem node={node} />}</For>
           </Tree>
         </Card>
 
-        <Card title="Calendar" class="tall">
+        <Card title="Calendar" description="Pick a day from the month grid." class="tall">
           <Calendar>
             <div class="calendar-nav">
               <CalendarPrevious aria-label="Previous month">
@@ -214,7 +219,7 @@ export default function Showcase() {
           </Calendar>
         </Card>
 
-        <Card title="Date picker">
+        <Card title="Date picker" description="Type a date or open the calendar.">
           <DatePicker>
             <DatePickerInput aria-label="Due date" />
             <DatePickerTrigger aria-label="Choose date" />
@@ -223,9 +228,9 @@ export default function Showcase() {
           </DatePicker>
         </Card>
 
-        <Card title="Buttons, menu and popups">
+        <Card title="Buttons, menu and popups" description="Triggers for menus, popovers, dialogs and toasts.">
           <div class="row">
-            <Button onClick={() => toast('Saved', { description: 'Your changes were saved.' })}>
+            <Button data-variant="solid" onClick={() => toast('Saved', { description: 'Your changes were saved.' })}>
               Show toast
             </Button>
             <Menu
@@ -264,7 +269,7 @@ export default function Showcase() {
           </div>
         </Card>
 
-        <Card title="Select and combobox">
+        <Card title="Select and combobox" description="Choose from a list, or search one.">
           <Select placeholder="Select a role">
             <SelectLabel>Role</SelectLabel>
             <SelectTrigger>
@@ -289,7 +294,7 @@ export default function Showcase() {
           </Combobox>
         </Card>
 
-        <Card title="Toggles">
+        <Card title="Toggles" description="Switches, checkboxes, radios and segments.">
           <label class="inline">
             <Switch defaultChecked>
               <SwitchThumb />
@@ -324,7 +329,7 @@ export default function Showcase() {
           </SegmentedControl>
         </Card>
 
-        <Card title="Slider, rating and progress">
+        <Card title="Slider, rating and progress" description="Drag the slider to move the progress bar.">
           <Slider
             defaultValue={40}
             onValueChange={(value) => {
@@ -351,7 +356,7 @@ export default function Showcase() {
           </Rating>
         </Card>
 
-        <Card title="Color picker">
+        <Card title="Color picker" description="Drag across the area or type a hex value.">
           <ColorPicker aria-label="Brand color" defaultValue="#0ea5e9">
             <ColorPickerArea>
               <ColorPickerAreaThumb />
@@ -363,7 +368,7 @@ export default function Showcase() {
           </ColorPicker>
         </Card>
 
-        <Card title="Tabs">
+        <Card title="Tabs" description="Switch between panels.">
           <Tabs defaultValue="account">
             <TabsList aria-label="Settings">
               <TabsTab value="account">Account</TabsTab>
@@ -376,7 +381,7 @@ export default function Showcase() {
           </Tabs>
         </Card>
 
-        <Card title="Accordion">
+        <Card title="Accordion" description="Show and hide sections.">
           <Accordion>
             <AccordionItem value="shipping">
               <AccordionHeader>
