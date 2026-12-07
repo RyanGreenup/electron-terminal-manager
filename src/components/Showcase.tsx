@@ -5,6 +5,9 @@ import FileIcon from '@lucide/solid/icons/file';
 import FolderIcon from '@lucide/solid/icons/folder';
 import FolderOpenIcon from '@lucide/solid/icons/folder-open';
 import AsyncVirtualTree from './AsyncVirtualTree';
+import { createPretendTransport } from './terminal/pretend-transport';
+import { SystemShell } from './terminal/system-shell';
+import { TerminalShell } from './terminal/terminal-shell';
 import {
   Accordion,
   AccordionHeader,
@@ -214,6 +217,22 @@ export default function Showcase() {
           class="tall"
         >
           <AsyncVirtualTree />
+        </Card>
+
+        <Card
+          title="Terminal shell"
+          description="A pretend shell that runs in the page, through the same transport a server takes. Type help and press Enter, or restart it from the header."
+          class="wide"
+        >
+          <TerminalShell contentStyle={{ height: '18rem' }} transport={createPretendTransport()} />
+        </Card>
+
+        <Card
+          title="System shell"
+          description="A real shell on the machine that runs the dev server, through server functions. Off unless the server was started with SHELL_DEMO=1, because anyone who can reach the server gets that shell."
+          class="wide"
+        >
+          <SystemShell />
         </Card>
 
         <Card title="Calendar" description="Pick a day from the month grid." class="tall">

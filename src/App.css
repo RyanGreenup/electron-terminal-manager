@@ -146,3 +146,29 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
 }
+
+.card.wide {
+  grid-column: 1 / -1;
+}
+
+.card-body > [data-slot='terminal'] {
+  align-self: stretch;
+}
+
+.shell-off {
+  align-self: stretch;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius);
+  background: var(--muted);
+
+  & p {
+    margin: 0.25rem 0 0;
+    color: var(--ui-muted-foreground);
+  }
+
+  & code {
+    font-family: var(--ui-font-mono, ui-monospace, monospace);
+    color: var(--ui-foreground);
+  }
+}

@@ -12,7 +12,11 @@ export default defineConfig({
     tanstackRouter({ target: 'solid', autoCodeSplitting: true }),
     // Client mode only: TanStack's SSR needs per-request router wiring the
     // generated streaming entry doesn't perform — see the README's SSR note.
-    solid({ start: true, diagnostics: true }),
+    // serverFunctions compiles the "use server" modules under src/server and,
+    // in dev, serves them at /_server. The only ones are the system shell of
+    // the terminal demo, which refuse to run unless the server was started
+    // with SHELL_DEMO=1 (see src/server/shell.ts).
+    solid({ start: true, diagnostics: true, serverFunctions: true }),
   ],
   // Keep one copy of @ui-sdk/core shared by the app and @ui-sdk/solid in dev.
   optimizeDeps: {
