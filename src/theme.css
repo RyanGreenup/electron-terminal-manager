@@ -148,6 +148,14 @@
         [data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"],
         [data-slot="tabs-tab"], [data-slot="accordion-trigger"]) {
     outline: 0 solid transparent;
+    /* The zero outline above is unlayered, so it beats web.css's layered
+       focus ring; restate the ring here. shadcn's ring-[3px] ring-ring/50,
+       with border-ring on controls that have a border. */
+    &:focus-visible { outline: 3px solid var(--ui-ring); }
+  }
+  & :is([data-slot="input"], [data-slot="select-trigger"],
+        [data-slot="checkbox"], [data-slot="radio"]):focus-visible {
+    border-color: var(--ui-ring-border);
   }
   & [data-slot="input"] {
     transition: border-color var(--ui-duration-fast) var(--ui-ease-out),
@@ -241,8 +249,50 @@
       transition-timing-function: var(--ui-ease-in);
     }
   }
+  /* The indicator holds lucide's chevron-right, as in ui-sdk's demo, so it
+     points along the reading direction while collapsed and turns down on
+     expand. web.css's rotation assumes its own chevron-down mask. */
   & [data-slot="tree-indicator"] {
+    rotate: none;
     transition: rotate var(--ui-duration) var(--ui-ease-out);
+    &:is([dir="rtl"] *) { rotate: 180deg; }
+    &[data-expanded] { rotate: 90deg; }
+  }
+  /* shadcn's size-4 icons. The folder's closed and open icons share one
+     cell and cross-fade on the label's data-expanded. */
+  & [data-slot="tree-label"] svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+  & [data-name="tree-folder-icon"] {
+    display: inline-grid;
+    flex-shrink: 0;
+    overflow: visible;
+    color: var(--ui-muted-foreground);
+    & > svg {
+      grid-area: 1 / 1;
+      transition: opacity var(--ui-duration) var(--ui-ease-out),
+        scale var(--ui-duration) var(--ui-ease-out);
+    }
+    & > [data-name="open"] { opacity: 0; scale: 0.8; }
+  }
+  & [data-slot="tree-label"][data-expanded] [data-name="tree-folder-icon"] {
+    & > [data-name="closed"] { opacity: 0; scale: 0.8; }
+    & > [data-name="open"] { opacity: 1; scale: 1; }
+  }
+  /* Rows fade their hover and selection fill, and the focus ring grows in.
+     Focus stays on the item, so the ring is drawn on its label. The ring is
+     restated here because an unlayered outline: 0 outranks web.css's. */
+  & [data-slot="tree-label"] {
+    outline: 0 solid transparent;
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-out),
+      outline-width var(--ui-duration) var(--ui-ease-out),
+      outline-color var(--ui-duration) var(--ui-ease-out);
+  }
+  & [data-slot="tree-item"]:focus-visible > [data-slot="tree-label"],
+  & [data-slot="tree-item"]:focus-visible > :not([data-slot]) > [data-slot="tree-label"] {
+    outline: 3px solid var(--ui-ring);
   }
 
   /* Calendar: selection and hover fade rather than snap. */

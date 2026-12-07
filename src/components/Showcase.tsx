@@ -1,5 +1,9 @@
 import { For, Show, createSignal } from 'solid-js';
 import type { ParentProps } from 'solid-js';
+import ChevronRightIcon from 'lucide-solid/icons/chevron-right';
+import FileIcon from 'lucide-solid/icons/file';
+import FolderIcon from 'lucide-solid/icons/folder';
+import FolderOpenIcon from 'lucide-solid/icons/folder-open';
 import {
   Accordion,
   AccordionHeader,
@@ -150,10 +154,16 @@ function FileTreeItem(props: { readonly node: FileNode }) {
   return (
     <TreeItem value={props.node.path} branch={props.node.children !== undefined}>
       <TreeItemLabel>
-        <Show when={props.node.children}>
-          <TreeItemIndicator />
+        <Show when={props.node.children} fallback={<FileIcon />}>
+          <TreeItemIndicator>
+            <ChevronRightIcon />
+          </TreeItemIndicator>
+          <span data-name="tree-folder-icon">
+            <FolderIcon data-name="closed" />
+            <FolderOpenIcon data-name="open" />
+          </span>
         </Show>
-        {props.node.name}
+        <span>{props.node.name}</span>
       </TreeItemLabel>
       <Show when={props.node.children}>
         {(children) => (
