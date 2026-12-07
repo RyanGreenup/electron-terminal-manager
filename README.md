@@ -76,3 +76,50 @@ lives in the URL hash). The system shell of the terminal demo reaches the main
 process through the preload bridge (`electron/preload`) instead of server
 functions: `electron/main/shell-ipc.ts` runs it in node-pty, and needs no
 `SHELL_DEMO` switch, since the app listens on no network.
+
+## Workspace strip
+
+The desktop app opens on `#/workspace`: a Niri-style strip of columns. The
+code is in `src/workspace/`. In a browser, `/workspace` shows the same strip
+with the pretend shell instead of real ones.
+
+- Workspaces stack vertically. Columns sit on a strip that scrolls sideways,
+  only as far as it takes to show the focused column.
+- Panes split inside a column and hold tabs. Terminals are real shells
+  (node-pty in the main process, `electron/main/pty-ipc.ts`).
+- The layout is saved to localStorage and restored on start. A restored
+  terminal starts a new shell in the directory its last one was in.
+
+Every chord uses `Mod`, which is Alt (Option on a Mac). To use another key,
+run `localStorage.setItem("workspace.mod", "Meta")` (or `"Ctrl"`) in the
+DevTools console (F12 in development) and reload. The keymap is the list in
+`src/workspace/keymap.ts`; the key bar shows it.
+
+| Keys                          | Does                              |
+| ----------------------------- | --------------------------------- |
+| Mod+H / Mod+L, Mod+Left/Right | focus the column left / right     |
+| Mod+I / Mod+U, Mod+Up/Down    | focus the workspace above / below |
+| Mod+K / Mod+J                 | focus the pane above / below      |
+| Mod+Shift+H / Mod+Shift+L     | focus the pane left / right       |
+| Mod+1 to Mod+9                | jump to a workspace               |
+| Mod+T / Mod+W                 | new terminal / web view column    |
+| Mod+V / Mod+B                 | split down / right                |
+| Mod+Shift+T, Mod+[ / Mod+]    | new tab, previous / next tab      |
+| Mod+R                         | cycle the column width            |
+| Mod+Ctrl+H / Mod+Ctrl+L       | move the column left / right      |
+| Mod+Q                         | close the focused pane            |
+| Mod+N                         | new workspace                     |
+
+### On a Mac
+
+Build it on the Mac itself: node-pty ships prebuilt binaries for macOS, and
+electron-builder makes a DMG only on macOS.
+
+```sh
+pnpm install
+pnpm electron:dist   # release/*.dmg, or `pnpm electron:package` for the .app
+```
+
+The build is not signed, so the first start needs a right-click, then Open.
+Shells start as login shells, so they get your PATH even when the app is
+opened from the Dock.
