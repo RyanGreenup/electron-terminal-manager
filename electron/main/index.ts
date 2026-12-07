@@ -3,6 +3,7 @@ import { BrowserWindow, app, shell } from 'electron';
 import { join } from 'node:path';
 
 import icon from '../../resources/icon.png?asset';
+import { registerPtyIpc } from './pty-ipc';
 import { registerShellIpc } from './shell-ipc';
 
 const APP_ID = 'com.ui-sdk.solid-showcase';
@@ -10,10 +11,14 @@ const RENDERER_URL = process.env['ELECTRON_RENDERER_URL'] ?? '';
 
 async function createWindow(): Promise<void> {
   const mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 860,
+    width: 1440,
+    height: 900,
     show: false,
     autoHideMenuBar: true,
+    backgroundColor: '#09090b',
+    title: 'Workspace',
+    // On a Mac the traffic lights sit in the workspace's top bar
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.mjs'),
@@ -32,11 +37,14 @@ async function createWindow(): Promise<void> {
   });
 
   // The dev server of electron-vite in development, the built files after
+  // The window opens on the workspace; the showcase stays a link away
   await (is.dev && RENDERER_URL !== ''
-    ? mainWindow.loadURL(RENDERER_URL)
-    : // The router keeps the route in the hash of a file URL. Starting at
-      // `#/` spares it a rewrite mid-load, which aborts the load.
-      mainWindow.loadFile(join(import.meta.dirname, '../renderer/index.html'), { hash: '/' }));
+    ? mainWindow.loadURL(`${RENDERER_URL}/workspace`)
+    : // The router keeps the route in the hash of a file URL. Starting at a
+      // full route spares it a rewrite mid-load, which aborts the load.
+      mainWindow.loadFile(join(import.meta.dirname, '../renderer/index.html'), {
+        hash: '/workspace',
+      }));
 }
 
 app.on('window-all-closed', () => {
@@ -60,5 +68,6 @@ app.on('activate', () => {
 app.on('ready', () => {
   electronApp.setAppUserModelId(APP_ID);
   registerShellIpc();
+  registerPtyIpc();
   createWindow().catch(console.error);
 });
