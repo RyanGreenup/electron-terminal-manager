@@ -207,6 +207,34 @@ describe("focusPane", () => {
   });
 });
 
+describe("focusPaneOrWorkspace", () => {
+  test("moves between stacked panes first", () => {
+    const { act, column, commands, layout } = setup();
+    const top = column().focusedLeafId;
+    act(() => commands.splitFocused("column"));
+    act(() => commands.focusPaneOrWorkspace("up"));
+    expect(column().focusedLeafId).toBe(top);
+    expect(layout.activeWorkspace).toBe(0);
+  });
+
+  test("falls through to the next workspace at the edge of the column", () => {
+    const { act, commands, layout } = setup();
+    act(() => commands.focusPaneOrWorkspace("down"));
+    expect(layout.activeWorkspace).toBe(1);
+    act(() => commands.focusPaneOrWorkspace("up"));
+    expect(layout.activeWorkspace).toBe(0);
+    act(() => commands.focusPaneOrWorkspace("up"));
+    expect(layout.activeWorkspace).toBe(0);
+  });
+
+  test("falls through from an empty workspace", () => {
+    const { act, commands, layout } = setup();
+    act(() => commands.jumpTo(2));
+    act(() => commands.focusPaneOrWorkspace("up"));
+    expect(layout.activeWorkspace).toBe(1);
+  });
+});
+
 describe("closeFocused", () => {
   test("closes a tab and keeps the leaf", () => {
     const { act, column, commands, onClose } = setup();

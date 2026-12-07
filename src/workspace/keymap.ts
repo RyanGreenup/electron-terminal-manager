@@ -55,8 +55,8 @@ const BINDINGS: readonly Binding[] = [
   { args: [1], chord: "Mod+U", command: "focusWorkspace", hint: "workspace" },
   { args: [-1], chord: "Mod+Up", command: "focusWorkspace" },
   { args: [1], chord: "Mod+Down", command: "focusWorkspace" },
-  { args: ["up"], chord: "Mod+K", command: "focusPane", hint: "pane" },
-  { args: ["down"], chord: "Mod+J", command: "focusPane", hint: "pane" },
+  { args: ["up"], chord: "Mod+K", command: "focusPaneOrWorkspace", hint: "pane" },
+  { args: ["down"], chord: "Mod+J", command: "focusPaneOrWorkspace", hint: "pane" },
   { args: ["left"], chord: "Mod+Shift+H", command: "focusPane" },
   { args: ["right"], chord: "Mod+Shift+L", command: "focusPane" },
   ...range(9).map((index): Binding => ({

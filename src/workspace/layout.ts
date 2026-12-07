@@ -248,12 +248,14 @@ const entryLeaf = (
  * to the nearest split along the direction's axis that has a sibling on
  * that side, and enters the sibling from the near edge. Stops at the edge
  * of the column.
+ *
+ * @returns Whether the focus moved.
  */
-const focusPane = (layout: Layout, direction: PaneDirection): void => {
+const focusPane = (layout: Layout, direction: PaneDirection): boolean => {
   const column = focusedColumnOf(activeWorkspaceOf(layout));
   const leaf = focusedLeafOf(column);
   if (!column || !leaf) {
-    return;
+    return false;
   }
   const path = pathTo(column.root, leaf.id) ?? [];
   const step = direction === "up" || direction === "left" ? -1 : 1;
@@ -270,9 +272,21 @@ const focusPane = (layout: Layout, direction: PaneDirection): void => {
       const target = sibling && entryLeaf(sibling, direction);
       if (target) {
         column.focusedLeafId = target.id;
-        return;
+        return true;
       }
     }
+  }
+  return false;
+};
+
+/**
+ * Moves to the pane above or below, and past the top or bottom pane of the
+ * column to the workspace above or below, like Niri's
+ * focus-window-or-workspace-up and -down.
+ */
+const focusPaneOrWorkspace = (layout: Layout, direction: "up" | "down"): void => {
+  if (!focusPane(layout, direction)) {
+    focusWorkspace(layout, direction === "up" ? -1 : 1);
   }
 };
 
@@ -557,6 +571,7 @@ export {
   focusColumn,
   focusLeaf,
   focusPane,
+  focusPaneOrWorkspace,
   focusTab,
   focusWorkspace,
   focusedColumnOf,

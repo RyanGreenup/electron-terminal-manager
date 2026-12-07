@@ -24,6 +24,7 @@ interface Commands {
   focusColumn: (delta: number) => void;
   focusLeaf: (leafId: string) => void;
   focusPane: (direction: PaneDirection) => void;
+  focusPaneOrWorkspace: (direction: "up" | "down") => void;
   focusTab: (delta: number) => void;
   focusWorkspace: (delta: number) => void;
   jumpTo: (workspace: number, column?: number) => void;
@@ -93,7 +94,11 @@ const createWorkspace = (
     cycleWidth: () => run((draft) => ops.cycleWidth(draft)),
     focusColumn: (delta) => run((draft) => ops.focusColumn(draft, delta)),
     focusLeaf: (leafId) => run((draft) => ops.focusLeaf(draft, leafId)),
-    focusPane: (direction) => run((draft) => ops.focusPane(draft, direction)),
+    focusPane: (direction) =>
+      run((draft) => {
+        ops.focusPane(draft, direction);
+      }),
+    focusPaneOrWorkspace: (direction) => run((draft) => ops.focusPaneOrWorkspace(draft, direction)),
     focusTab: (delta) => run((draft) => ops.focusTab(draft, delta)),
     focusWorkspace: (delta) => run((draft) => ops.focusWorkspace(draft, delta)),
     jumpTo: (workspace, column) =>

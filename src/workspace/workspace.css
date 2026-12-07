@@ -357,9 +357,13 @@
   border: 0;
 }
 
-/* Inside a split, the focused pane is marked too */
+/* Inside a split, the focused pane is marked too, and the rest dim */
 .ws-split .ws-pane[data-focused] {
-  border-color: color-mix(in oklab, var(--ws-accent) 60%, var(--ws-border));
+  border-color: var(--ws-accent);
+}
+
+.ws-col[data-focused] .ws-split .ws-pane:not([data-focused]) .ws-pane-title {
+  opacity: 0.6;
 }
 
 .ws-pane-title {
