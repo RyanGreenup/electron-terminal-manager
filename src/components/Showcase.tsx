@@ -1,9 +1,9 @@
 import { For, Show, createSignal } from 'solid-js';
 import type { ParentProps } from 'solid-js';
-import ChevronRightIcon from 'lucide-solid/icons/chevron-right';
-import FileIcon from 'lucide-solid/icons/file';
-import FolderIcon from 'lucide-solid/icons/folder';
-import FolderOpenIcon from 'lucide-solid/icons/folder-open';
+import ChevronRightIcon from '@lucide/solid/icons/chevron-right';
+import FileIcon from '@lucide/solid/icons/file';
+import FolderIcon from '@lucide/solid/icons/folder';
+import FolderOpenIcon from '@lucide/solid/icons/folder-open';
 import {
   Accordion,
   AccordionHeader,

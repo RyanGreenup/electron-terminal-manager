@@ -11,6 +11,9 @@ importers:
       '@fontsource-variable/geist':
         specifier: ^5.3.0
         version: 5.3.0
+      '@lucide/solid':
+        specifier: ^1.88.0
+        version: 1.88.0(solid-js@2.0.1)
       '@solidjs/web':
         specifier: ^2.0.1
         version: 2.0.1(solid-js@2.0.1)
@@ -23,9 +26,6 @@ importers:
       '@ui-sdk/solid':
         specifier: 0.1.0-beta.24
         version: 0.1.0-beta.24(@solidjs/web@2.0.1(solid-js@2.0.1))(@ui-sdk/core@0.1.0-beta.24)(solid-js@2.0.1)
-      lucide-solid:
-        specifier: ^1.88.0
-        version: 1.88.0(solid-js@2.0.1)
       solid-js:
         specifier: ^2.0.1
         version: 2.0.1
@@ -192,6 +192,11 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@lucide/solid@1.88.0':
+    resolution: {integrity: sha512-tOl6GqburEQMWjV8sEk97cDKJRwpOD6qfuMVKnxr41Li5Wh2uROZ3aJ7V8xiAgqhAWnXW3+2Sj3bRV0JTjnSsg==}
+    peerDependencies:
+      solid-js: ^2.0.0-rc.0
 
   '@napi-rs/wasm-runtime@1.2.6':
     resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
@@ -1117,11 +1122,6 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-solid@1.88.0:
-    resolution: {integrity: sha512-W7lGNXvCrEkd16C7VE6NjJYWm9XdQWxYL9ezHCCNEsO8l/JFgoYsQqp+mEf98TU2dPVnH/AypR49zUdlG+4nDQ==}
-    peerDependencies:
-      solid-js: ^1.4.7
-
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
@@ -1636,6 +1636,10 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@lucide/solid@1.88.0(solid-js@2.0.1)':
+    dependencies:
+      solid-js: 2.0.1
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
@@ -2377,10 +2381,6 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
-
-  lucide-solid@1.88.0(solid-js@2.0.1):
-    dependencies:
-      solid-js: 2.0.1
 
   lz-string@1.5.0: {}
 
