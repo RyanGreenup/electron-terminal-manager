@@ -113,3 +113,10 @@ Also:
 
 Use one-line commit messages written in the active voice using conventional
 commits, omit needless words. Stage and commit as you work.
+
+## ui-sdk
+
+Before using ui-sdk, follow the `ui-sdk` skill if it is installed, and read
+`node_modules/@ui-sdk/solid/docs/llms.txt`. To build a new component, also
+search `node_modules/@ui-sdk/solid/docs/core.md` by heading, and read
+`rendering.md` next to it.

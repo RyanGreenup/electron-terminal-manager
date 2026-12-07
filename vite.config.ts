@@ -14,6 +14,10 @@ export default defineConfig({
     // generated streaming entry doesn't perform — see the README's SSR note.
     solid({ start: true, diagnostics: true }),
   ],
+  // Keep one copy of @ui-sdk/core shared by the app and @ui-sdk/solid in dev.
+  optimizeDeps: {
+    exclude: ['@ui-sdk/core'],
+  },
   server: {
     port: 3000,
   },
