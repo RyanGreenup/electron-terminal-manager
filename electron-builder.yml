@@ -27,7 +27,7 @@ dmg:
 linux:
   target:
     - AppImage
-    - deb
+    # - deb
   category: Development
 appImage:
   artifactName: ${name}-${version}.${ext}
