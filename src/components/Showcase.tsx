@@ -92,7 +92,7 @@ import {
   SliderValue,
 } from '@ui-sdk/solid/slider';
 import { Switch, SwitchThumb } from '@ui-sdk/solid/switch';
-import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/solid/tabs';
+import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/solid/tabs';
 import {
   Toast,
   ToastDescription,
@@ -374,6 +374,7 @@ export default function Showcase() {
               <TabsTab value="account">Account</TabsTab>
               <TabsTab value="password">Password</TabsTab>
               <TabsTab value="billing">Billing</TabsTab>
+              <TabsIndicator />
             </TabsList>
             <TabsPanel value="account">Manage your profile and preferences.</TabsPanel>
             <TabsPanel value="password">Choose a new password.</TabsPanel>
