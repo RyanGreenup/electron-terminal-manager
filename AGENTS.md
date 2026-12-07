@@ -6,15 +6,17 @@
 # Solid 2.0 for agents
 
 Solid is not React, and 2.0 is not 1.x. Pattern-matching from either is the
-dominant bug source. Every name below is a `solid-js` export unless noted;
-DOM APIs (`render`, `hydrate`, `Portal`, `dynamic`) are in `@solidjs/web`.
+dominant bug source. Every name below is a `solid-js` export unless noted; DOM
+APIs (`render`, `hydrate`, `Portal`, `dynamic`) are in `@solidjs/web`.
 
 ## Three rules
 
 1. **Props are read, not destructured; pass values, not accessors.**
    - Wrong: `function C({ name }) {}` and `<C value={count} />`
-   - Right: `function C(props) { return <p>{props.name}</p>; }` and `<C value={count()} />`
-2. **`createEffect` takes two functions: compute (tracks), then apply (side effects).**
+   - Right: `function C(props) { return <p>{props.name}</p>; }` and
+     `<C value={count()} />`
+2. **`createEffect` takes two functions: compute (tracks), then apply (side
+   effects).**
    - Wrong: `createEffect(() => { el.title = count(); });`
    - Right: `createEffect(() => count(), v => { el.title = v; });`
 3. **Stores are written through the draft.**
@@ -55,19 +57,19 @@ Also:
 
 - Reads lag writes: `setX(1); x()` still returns the old value until the
   microtask or `flush()`. In tests, `flush()` before asserting.
-- No writes inside a memo, effect compute, or component body (dev throws).
-  Write from event handlers, `onSettled`, or actions.
+- No writes inside a memo, effect compute, or component body (dev throws). Write
+  from event handlers, `onSettled`, or actions.
 - No reactive reads at the top of a component body; read in JSX, a memo, an
-  effect's compute, or hand a hook an accessor (`useThing(() => props.id)`;
-  JSX props still take values). Flow callbacks (`<For>`, `<Show>`,
-  `<Match>`) are owners, not tracking scopes: read their accessor arguments
-  in JSX, not at the top.
-- Never use `untrack` to silence `STRICT_READ_UNTRACKED`: the value still
-  goes stale, and the warning was the only sign. Move the read instead (see
-  that code's section in the diagnostics skill). Hooks and adapters take
-  accessors and read them inside their own memos and effects.
-- `<For>`: default gives a raw item and an index accessor; `keyed={false}`
-  gives an item accessor and a plain number. `<Repeat>`: `i` is a number.
+  effect's compute, or hand a hook an accessor (`useThing(() => props.id)`; JSX
+  props still take values). Flow callbacks (`<For>`, `<Show>`, `<Match>`) are
+  owners, not tracking scopes: read their accessor arguments in JSX, not at the
+  top.
+- Never use `untrack` to silence `STRICT_READ_UNTRACKED`: the value still goes
+  stale, and the warning was the only sign. Move the read instead (see that
+  code's section in the diagnostics skill). Hooks and adapters take accessors
+  and read them inside their own memos and effects.
+- `<For>`: default gives a raw item and an index accessor; `keyed={false}` gives
+  an item accessor and a plain number. `<Repeat>`: `i` is a number.
 - `onClick={cond() ? a : b}` binds once; decide inside a stable handler.
 
 ## Primitives to reach for
@@ -87,21 +89,27 @@ Also:
 
 ## Pointers
 
-- Full reference: `node_modules/solid-js/CHEATSHEET.md`; the same text is
-  the `solid-2.0-cheatsheet` skill in `node_modules/solid-js/skills/`.
-- Diagnostics: dev builds print `[CODE] message` plus an `in <App> › …`
-  owner line. The first report of each code ends with a footer naming
+- Full reference: `node_modules/solid-js/CHEATSHEET.md`; the same text is the
+  `solid-2.0-cheatsheet` skill in `node_modules/solid-js/skills/`.
+- Diagnostics: dev builds print `[CODE] message` plus an `in <App> › …` owner
+  line. The first report of each code ends with a footer naming
   `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md`, one section
   per code (`STRICT_READ_UNTRACKED`, `REACTIVE_WRITE_IN_OWNED_SCOPE`,
   `LOADING_ON_OUTSIDE_HOLD`, …). Fix the cause; never suppress a code.
-- Evidence loops: `node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md`
+- Evidence loops:
+  `node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md`
   (`captureArtifact`). With `@solidjs/vite-plugin`'s `diagnostics` option the
-  dev server answers `POST /__solid/diagnostics` (`begin`, `active`, `whyDidRun`,
-  `costs`, `end`).
+  dev server answers `POST /__solid/diagnostics` (`begin`, `active`,
+  `whyDidRun`, `costs`, `end`).
 - Lint: `eslint-plugin-solid`, config `v2`
   (`import solid from "eslint-plugin-solid/configs/v2"`) or `v2-strict`.
-- Docs: https://v2.solidjs.com (Solid 2.0 docs; `/llms.txt` and
-  `/llms-full.txt` for agents). Migration guide: `documentation/solid-2.0/MIGRATION.md`
-  in the repository.
+- Docs: https://v2.solidjs.com (Solid 2.0 docs; `/llms.txt` and `/llms-full.txt`
+  for agents). Migration guide: `documentation/solid-2.0/MIGRATION.md` in the
+  repository.
 
 <!-- END solid-2.0-primer -->
+
+## Git
+
+Use one-line commit messages written in the active voice using conventional
+commits, omit needless words. Stage and commit as you work.
