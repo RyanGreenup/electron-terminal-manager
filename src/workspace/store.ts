@@ -2,15 +2,17 @@
  * The layout store and its commands. Keys, buttons, the rail and the
  * minimap all call these commands; nothing else writes the layout.
  */
-import { createStore, snapshot } from 'solid-js';
+import { createStore, snapshot } from "solid-js";
 
-import type { Layout, Pane, PaneDirection, PaneKind, SplitDir } from './layout';
+import type { Layout, Pane, PaneDirection, PaneKind, SplitDir } from "./layout";
 
-import * as ops from './layout';
+import * as ops from "./layout";
 
 interface WorkspaceOptions {
   /** Runs for each pane that a command closed, to release what it holds. */
   onClose?: (pane: Pane) => void;
+  /** Runs after each command, such as to schedule a save. */
+  onChange?: () => void;
 }
 
 /** The commands, by the name a keymap entry gives. */
@@ -30,8 +32,13 @@ interface Commands {
   openPane: (kind: PaneKind, props?: Record<string, unknown>) => void;
   /** A command that is not built yet, such as the palette. */
   palette: () => void;
-  replacePane: (paneId: string, kind: PaneKind, props?: Record<string, unknown>) => void;
+  replacePane: (
+    paneId: string,
+    kind: PaneKind,
+    props?: Record<string, unknown>,
+  ) => void;
   selectTab: (leafId: string, tab: number) => void;
+  setPaneProps: (paneId: string, patch: Record<string, unknown>) => void;
   setPaneTitle: (paneId: string, title: string) => void;
   splitFocused: (dir: SplitDir) => void;
 }
@@ -52,7 +59,10 @@ interface WorkspaceStore {
  * @param options - Hooks for what the commands do outside the layout.
  * @returns The store, read-only, and the commands that change it.
  */
-const createWorkspace = (initial: Layout = ops.starterLayout(), options: WorkspaceOptions = {}): WorkspaceStore => {
+const createWorkspace = (
+  initial: Layout = ops.starterLayout(),
+  options: WorkspaceOptions = {},
+): WorkspaceStore => {
   const [layout, setLayout] = createStore<Layout>(initial);
 
   /** Runs one operation on the draft. */
@@ -60,6 +70,7 @@ const createWorkspace = (initial: Layout = ops.starterLayout(), options: Workspa
     setLayout((draft) => {
       operation(draft);
     });
+    options.onChange?.();
   };
 
   /** Runs an operation that closes a pane, then lets the host release it. */
@@ -85,14 +96,20 @@ const createWorkspace = (initial: Layout = ops.starterLayout(), options: Workspa
     focusPane: (direction) => run((draft) => ops.focusPane(draft, direction)),
     focusTab: (delta) => run((draft) => ops.focusTab(draft, delta)),
     focusWorkspace: (delta) => run((draft) => ops.focusWorkspace(draft, delta)),
-    jumpTo: (workspace, column) => run((draft) => ops.jumpTo(draft, workspace, column)),
+    jumpTo: (workspace, column) =>
+      run((draft) => ops.jumpTo(draft, workspace, column)),
     moveColumn: (delta) => run((draft) => ops.moveColumn(draft, delta)),
     newTab: (kind) => run((draft) => ops.newTab(draft, kind)),
     openPane: (kind, props) => run((draft) => ops.openPane(draft, kind, props)),
     palette: () => {},
-    replacePane: (paneId, kind, props) => run((draft) => ops.replacePane(draft, paneId, kind, props)),
-    selectTab: (leafId, tab) => run((draft) => ops.selectTab(draft, leafId, tab)),
-    setPaneTitle: (paneId, title) => run((draft) => ops.setPaneTitle(draft, paneId, title)),
+    replacePane: (paneId, kind, props) =>
+      run((draft) => ops.replacePane(draft, paneId, kind, props)),
+    selectTab: (leafId, tab) =>
+      run((draft) => ops.selectTab(draft, leafId, tab)),
+    setPaneProps: (paneId, patch) =>
+      run((draft) => ops.setPaneProps(draft, paneId, patch)),
+    setPaneTitle: (paneId, title) =>
+      run((draft) => ops.setPaneTitle(draft, paneId, title)),
     splitFocused: (dir) => run((draft) => ops.splitFocused(draft, dir)),
   };
 

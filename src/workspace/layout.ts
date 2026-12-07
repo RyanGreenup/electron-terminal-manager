@@ -11,7 +11,7 @@
  * Nothing here is reactive and nothing touches the DOM.
  */
 
-type PaneKind = 'terminal' | 'browser' | 'agenda' | 'notes' | 'empty';
+type PaneKind = "terminal" | "browser" | "agenda" | "notes" | "empty";
 
 interface Pane {
   id: string;
@@ -28,7 +28,7 @@ interface Leaf {
 }
 
 /** `row` puts the children side by side, `column` stacks them. */
-type SplitDir = 'row' | 'column';
+type SplitDir = "row" | "column";
 
 interface Split {
   id: string;
@@ -59,7 +59,7 @@ interface Layout {
   activeWorkspace: number;
 }
 
-type PaneDirection = 'up' | 'down' | 'left' | 'right';
+type PaneDirection = "up" | "down" | "left" | "right";
 
 /** The width of a column that fills the strip. */
 const FILL = 0;
@@ -68,11 +68,11 @@ const FILL = 0;
 const WIDTH_PRESETS: readonly number[] = [420, 600, 720, FILL];
 
 const DEFAULT_TITLES: Record<PaneKind, string> = {
-  agenda: 'Agenda',
-  browser: 'Web view',
-  empty: 'Empty slot',
-  notes: 'Notes',
-  terminal: 'Terminal',
+  agenda: "Agenda",
+  browser: "Web view",
+  empty: "Empty slot",
+  notes: "Notes",
+  terminal: "Terminal",
 };
 
 const DEFAULT_WIDTHS: Record<PaneKind, number> = {
@@ -88,7 +88,7 @@ const newId = (): string => crypto.randomUUID();
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
-const isLeaf = (node: LayoutNode): node is Leaf => 'tabs' in node;
+const isLeaf = (node: LayoutNode): node is Leaf => "tabs" in node;
 
 const makePane = (kind: PaneKind, props?: Record<string, unknown>): Pane => ({
   id: newId(),
@@ -97,7 +97,11 @@ const makePane = (kind: PaneKind, props?: Record<string, unknown>): Pane => ({
   ...(props === undefined ? {} : { props }),
 });
 
-const makeLeaf = (pane: Pane): Leaf => ({ activeTab: 0, id: newId(), tabs: [pane] });
+const makeLeaf = (pane: Pane): Leaf => ({
+  activeTab: 0,
+  id: newId(),
+  tabs: [pane],
+});
 
 const makeColumn = (pane: Pane, width = DEFAULT_WIDTHS[pane.kind]): Column => {
   const leaf = makeLeaf(pane);
@@ -115,9 +119,9 @@ const makeWorkspace = (name: string, panes: Pane[] = []): Workspace => ({
 const starterLayout = (): Layout => ({
   activeWorkspace: 0,
   workspaces: [
-    makeWorkspace('dev', [makePane('terminal'), makePane('notes')]),
-    makeWorkspace('docs', [makePane('browser'), makePane('terminal')]),
-    makeWorkspace('comms', [makePane('agenda')]),
+    makeWorkspace("dev", [makePane("terminal"), makePane("notes")]),
+    makeWorkspace("docs", [makePane("browser"), makePane("terminal")]),
+    makeWorkspace("comms", [makePane("agenda")]),
   ],
 });
 
@@ -126,7 +130,8 @@ const leavesOf = (node: LayoutNode): Leaf[] =>
   isLeaf(node) ? [node] : node.children.flatMap((child) => leavesOf(child));
 
 /** Every pane of a tree, tabs included. */
-const panesOf = (node: LayoutNode): Pane[] => leavesOf(node).flatMap((leaf) => leaf.tabs);
+const panesOf = (node: LayoutNode): Pane[] =>
+  leavesOf(node).flatMap((leaf) => leaf.tabs);
 
 /** The chain of nodes from the root down to the node with `id`, or `undefined`. */
 const pathTo = (node: LayoutNode, id: string): LayoutNode[] | undefined => {
@@ -148,8 +153,9 @@ const pathTo = (node: LayoutNode, id: string): LayoutNode[] | undefined => {
 const activeWorkspaceOf = (layout: Layout): Workspace | undefined =>
   layout.workspaces[layout.activeWorkspace];
 
-const focusedColumnOf = (workspace: Workspace | undefined): Column | undefined =>
-  workspace?.columns[workspace.focusedColumn];
+const focusedColumnOf = (
+  workspace: Workspace | undefined,
+): Column | undefined => workspace?.columns[workspace.focusedColumn];
 
 /** The focused leaf of a column. Falls back to its first leaf. */
 const focusedLeafOf = (column: Column | undefined): Leaf | undefined => {
@@ -174,7 +180,10 @@ interface PaneLocation {
   tab: number;
 }
 
-const locatePane = (layout: Layout, paneId: string): PaneLocation | undefined => {
+const locatePane = (
+  layout: Layout,
+  paneId: string,
+): PaneLocation | undefined => {
   for (const [w, workspace] of layout.workspaces.entries()) {
     for (const [c, column] of workspace.columns.entries()) {
       for (const leaf of leavesOf(column.root)) {
@@ -196,12 +205,20 @@ const focusColumn = (layout: Layout, delta: number): void => {
   if (!workspace || workspace.columns.length === 0) {
     return;
   }
-  workspace.focusedColumn = clamp(workspace.focusedColumn + delta, 0, workspace.columns.length - 1);
+  workspace.focusedColumn = clamp(
+    workspace.focusedColumn + delta,
+    0,
+    workspace.columns.length - 1,
+  );
 };
 
 /** Moves to the workspace `delta` steps away. It keeps its own focused column. */
 const focusWorkspace = (layout: Layout, delta: number): void => {
-  layout.activeWorkspace = clamp(layout.activeWorkspace + delta, 0, layout.workspaces.length - 1);
+  layout.activeWorkspace = clamp(
+    layout.activeWorkspace + delta,
+    0,
+    layout.workspaces.length - 1,
+  );
 };
 
 /** Shows a workspace, and focuses one of its columns when given. */
@@ -215,12 +232,15 @@ const jumpTo = (layout: Layout, workspace: number, column?: number): void => {
 
 /** The axis of a direction, as the split direction that lays it out. */
 const axisOf = (direction: PaneDirection): SplitDir =>
-  direction === 'up' || direction === 'down' ? 'column' : 'row';
+  direction === "up" || direction === "down" ? "column" : "row";
 
 /** The leaf nearest to the side a move comes in from. */
-const entryLeaf = (node: LayoutNode, direction: PaneDirection): Leaf | undefined => {
+const entryLeaf = (
+  node: LayoutNode,
+  direction: PaneDirection,
+): Leaf | undefined => {
   const leaves = leavesOf(node);
-  return direction === 'up' || direction === 'left' ? leaves.at(-1) : leaves[0];
+  return direction === "up" || direction === "left" ? leaves.at(-1) : leaves[0];
 };
 
 /**
@@ -236,11 +256,16 @@ const focusPane = (layout: Layout, direction: PaneDirection): void => {
     return;
   }
   const path = pathTo(column.root, leaf.id) ?? [];
-  const step = direction === 'up' || direction === 'left' ? -1 : 1;
+  const step = direction === "up" || direction === "left" ? -1 : 1;
   for (let depth = path.length - 2; depth >= 0; depth -= 1) {
     const parent = path[depth];
     const child = path[depth + 1];
-    if (parent && child && !isLeaf(parent) && parent.dir === axisOf(direction)) {
+    if (
+      parent &&
+      child &&
+      !isLeaf(parent) &&
+      parent.dir === axisOf(direction)
+    ) {
       const sibling = parent.children[parent.children.indexOf(child) + step];
       const target = sibling && entryLeaf(sibling, direction);
       if (target) {
@@ -266,7 +291,11 @@ const focusLeaf = (layout: Layout, leafId: string): void => {
 };
 
 /** Opens a pane in a new column right of the focused one, and focuses it. */
-const openPane = (layout: Layout, kind: PaneKind, props?: Record<string, unknown>): Pane => {
+const openPane = (
+  layout: Layout,
+  kind: PaneKind,
+  props?: Record<string, unknown>,
+): Pane => {
   const pane = makePane(kind, props);
   const workspace = activeWorkspaceOf(layout);
   if (!workspace) {
@@ -287,9 +316,9 @@ const splitFocused = (layout: Layout, dir: SplitDir): Pane | undefined => {
   const column = focusedColumnOf(activeWorkspaceOf(layout));
   const leaf = focusedLeafOf(column);
   if (!column || !leaf) {
-    return openPane(layout, 'terminal');
+    return openPane(layout, "terminal");
   }
-  const pane = makePane('terminal');
+  const pane = makePane("terminal");
   const fresh = makeLeaf(pane);
   const path = pathTo(column.root, leaf.id) ?? [leaf];
   const parent = path.at(-2);
@@ -298,9 +327,16 @@ const splitFocused = (layout: Layout, dir: SplitDir): Pane | undefined => {
     parent.children.splice(at, 0, fresh);
     parent.sizes.splice(at, 0, 1);
   } else {
-    const split: Split = { children: [leaf, fresh], dir, id: newId(), sizes: [1, 1] };
+    const split: Split = {
+      children: [leaf, fresh],
+      dir,
+      id: newId(),
+      sizes: [1, 1],
+    };
     if (parent && !isLeaf(parent)) {
-      parent.children[parent.children.findIndex((child) => child.id === leaf.id)] = split;
+      parent.children[
+        parent.children.findIndex((child) => child.id === leaf.id)
+      ] = split;
     } else {
       column.root = split;
     }
@@ -323,12 +359,18 @@ const removeLeaf = (column: Column, leafId: string): void => {
   if (parent.children.length === 1 && only) {
     const grandparent = path.at(-3);
     if (grandparent && !isLeaf(grandparent)) {
-      const slot = grandparent.children.findIndex((child) => child.id === parent.id);
+      const slot = grandparent.children.findIndex(
+        (child) => child.id === parent.id,
+      );
       // A child of the same direction as its new parent merges into it
       if (!isLeaf(only) && only.dir === grandparent.dir) {
         const size = grandparent.sizes[slot] ?? 1;
         grandparent.children.splice(slot, 1, ...only.children);
-        grandparent.sizes.splice(slot, 1, ...only.sizes.map(() => size / only.children.length));
+        grandparent.sizes.splice(
+          slot,
+          1,
+          ...only.sizes.map(() => size / only.children.length),
+        );
       } else {
         grandparent.children[slot] = only;
       }
@@ -353,13 +395,20 @@ const closePane = (layout: Layout, paneId: string): Pane | undefined => {
   }
   const [closed] = at.leaf.tabs.splice(at.tab, 1);
   if (at.leaf.tabs.length > 0) {
-    at.leaf.activeTab = clamp(at.leaf.activeTab > at.tab ? at.leaf.activeTab - 1 : at.leaf.activeTab, 0, at.leaf.tabs.length - 1);
+    at.leaf.activeTab = clamp(
+      at.leaf.activeTab > at.tab ? at.leaf.activeTab - 1 : at.leaf.activeTab,
+      0,
+      at.leaf.tabs.length - 1,
+    );
     return closed;
   }
   const leaves = leavesOf(column.root);
   if (leaves.length === 1) {
     workspace.columns.splice(at.column, 1);
-    if (at.column < workspace.focusedColumn || workspace.focusedColumn >= workspace.columns.length) {
+    if (
+      at.column < workspace.focusedColumn ||
+      workspace.focusedColumn >= workspace.columns.length
+    ) {
       workspace.focusedColumn = Math.max(0, workspace.focusedColumn - 1);
     }
     return closed;
@@ -368,7 +417,7 @@ const closePane = (layout: Layout, paneId: string): Pane | undefined => {
   removeLeaf(column, at.leaf.id);
   if (column.focusedLeafId === at.leaf.id) {
     const rest = leavesOf(column.root);
-    column.focusedLeafId = (rest[Math.max(0, index - 1)] ?? rest[0])?.id ?? '';
+    column.focusedLeafId = (rest[Math.max(0, index - 1)] ?? rest[0])?.id ?? "";
   }
   return closed;
 };
@@ -415,7 +464,10 @@ const moveColumn = (layout: Layout, delta: number): void => {
 };
 
 /** Adds a tab to the focused leaf, or opens a column when there is none. */
-const newTab = (layout: Layout, kind: PaneKind = 'terminal'): Pane | undefined => {
+const newTab = (
+  layout: Layout,
+  kind: PaneKind = "terminal",
+): Pane | undefined => {
   const leaf = focusedLeafOf(focusedColumnOf(activeWorkspaceOf(layout)));
   if (!leaf) {
     return openPane(layout, kind);
@@ -438,7 +490,8 @@ const focusTab = (layout: Layout, delta: number): void => {
 const selectTab = (layout: Layout, leafId: string, tab: number): void => {
   focusLeaf(layout, leafId);
   const column = focusedColumnOf(activeWorkspaceOf(layout));
-  const leaf = column && leavesOf(column.root).find((each) => each.id === leafId);
+  const leaf =
+    column && leavesOf(column.root).find((each) => each.id === leafId);
   if (leaf) {
     leaf.activeTab = clamp(tab, 0, leaf.tabs.length - 1);
   }
@@ -446,12 +499,19 @@ const selectTab = (layout: Layout, leafId: string, tab: number): void => {
 
 /** Adds a workspace at the bottom and shows it. */
 const addWorkspace = (layout: Layout, name?: string): void => {
-  layout.workspaces.push(makeWorkspace(name ?? `ws ${layout.workspaces.length + 1}`));
+  layout.workspaces.push(
+    makeWorkspace(name ?? `ws ${layout.workspaces.length + 1}`),
+  );
   layout.activeWorkspace = layout.workspaces.length - 1;
 };
 
 /** Changes a pane in place, such as an empty slot that becomes a terminal. */
-const replacePane = (layout: Layout, paneId: string, kind: PaneKind, props?: Record<string, unknown>): void => {
+const replacePane = (
+  layout: Layout,
+  paneId: string,
+  kind: PaneKind,
+  props?: Record<string, unknown>,
+): void => {
   const at = locatePane(layout, paneId);
   const pane = at?.leaf.tabs[at.tab];
   if (at && pane) {
@@ -466,6 +526,22 @@ const setPaneTitle = (layout: Layout, paneId: string, title: string): void => {
   const pane = at?.leaf.tabs[at.tab];
   if (pane && pane.title !== title) {
     pane.title = title;
+  }
+};
+
+/** Merges values into a pane's props, such as the directory a shell moved to. */
+const setPaneProps = (
+  layout: Layout,
+  paneId: string,
+  patch: Record<string, unknown>,
+): void => {
+  const at = locatePane(layout, paneId);
+  const pane = at?.leaf.tabs[at.tab];
+  if (
+    pane &&
+    Object.entries(patch).some(([key, value]) => pane.props?.[key] !== value)
+  ) {
+    pane.props = { ...pane.props, ...patch };
   }
 };
 
@@ -500,8 +576,20 @@ export {
   panesOf,
   replacePane,
   selectTab,
+  setPaneProps,
   setPaneTitle,
   splitFocused,
   starterLayout,
 };
-export type { Column, Layout, LayoutNode, Leaf, Pane, PaneDirection, PaneKind, Split, SplitDir, Workspace };
+export type {
+  Column,
+  Layout,
+  LayoutNode,
+  Leaf,
+  Pane,
+  PaneDirection,
+  PaneKind,
+  Split,
+  SplitDir,
+  Workspace,
+};
