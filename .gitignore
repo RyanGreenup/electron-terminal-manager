@@ -29,3 +29,7 @@ Thumbs.db
 .codemap
 .serena
 .playwright-mcp
+
+# Electron
+/out
+/release

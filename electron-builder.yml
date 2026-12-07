@@ -1,0 +1,35 @@
+appId: com.ui-sdk.solid-showcase
+productName: Solid Showcase
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**
+  - resources/**
+  - package.json
+asarUnpack:
+  - resources/**
+  # node-pty loads a native binding and spawns a helper, which cannot run
+  # from inside the asar archive
+  - node_modules/node-pty/**
+win:
+  executableName: solid-showcase
+nsis:
+  artifactName: ${name}-${version}-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+mac:
+  entitlementsInherit: build/entitlements.mac.plist
+  notarize: false
+dmg:
+  artifactName: ${name}-${version}.${ext}
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Development
+appImage:
+  artifactName: ${name}-${version}.${ext}
+# node-pty is a Node-API addon, so its binding already loads in Electron
+npmRebuild: false

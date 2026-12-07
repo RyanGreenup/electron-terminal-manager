@@ -1,4 +1,4 @@
-import { RouterProvider, createRouter } from '@tanstack/solid-router';
+import { RouterProvider, createHashHistory, createRouter } from '@tanstack/solid-router';
 import '@ui-sdk/core/web.css';
 import './App.css';
 
@@ -7,6 +7,9 @@ import { routeTree } from './routeTree.gen';
 
 const router = createRouter({
   routeTree,
+  // The desktop app loads index.html from the disk, where a path in the URL
+  // names a file. The route goes in the hash there.
+  ...(globalThis.location?.protocol === 'file:' ? { history: createHashHistory() } : {}),
   defaultPendingComponent: () => <main>Loading…</main>,
 });
 

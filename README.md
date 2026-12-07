@@ -60,3 +60,19 @@ Runs the test suite.
 Deploy the `dist/client` folder to any static host provider (netlify, surge, now, etc.)
 
 ## This project was created with the [Solid CLI](https://github.com/solidjs-community/solid-cli)
+
+## Desktop app (Electron)
+
+The same app runs as an Electron window, built by `electron-vite` from
+`electron.vite.config.ts`:
+
+- `pnpm electron:dev` runs it against the dev server, with HMR.
+- `pnpm electron:build` builds `out/`, and `pnpm electron:start` runs that build.
+- `pnpm electron:package` makes an unpacked app in `release/`, and
+  `pnpm electron:dist` makes the installers of `electron-builder.yml`.
+
+The window loads a plain SPA from `electron/renderer` (no server, so the route
+lives in the URL hash). The system shell of the terminal demo reaches the main
+process through the preload bridge (`electron/preload`) instead of server
+functions: `electron/main/shell-ipc.ts` runs it in node-pty, and needs no
+`SHELL_DEMO` switch, since the app listens on no network.

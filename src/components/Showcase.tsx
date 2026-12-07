@@ -229,7 +229,7 @@ export default function Showcase() {
 
         <Card
           title="System shell"
-          description="A real shell on the machine that runs the dev server, through server functions. Off unless the server was started with SHELL_DEMO=1, because anyone who can reach the server gets that shell."
+          description="A real shell on this machine. The desktop app runs it in its main process. On the web it goes through server functions, off unless the server was started with SHELL_DEMO=1, because anyone who can reach the server gets that shell."
           class="wide"
         >
           <SystemShell />

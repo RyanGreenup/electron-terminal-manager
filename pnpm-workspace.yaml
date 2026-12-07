@@ -19,3 +19,5 @@ minimumReleaseAgeExclude:
 # The pseudo-terminal binding behind the system shell demo of the showcase.
 allowBuilds:
   node-pty: true
+  # Only needed for Windows installers built on Windows
+  electron-winstaller: false

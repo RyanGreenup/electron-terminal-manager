@@ -5,6 +5,10 @@
  * the output, two more send the input and the size. They are off unless the
  * server was started with `SHELL_DEMO=1`, so this demo first asks the server
  * and shows how to turn the shell on when it is off.
+ *
+ * In the desktop app there is no server: the page loads from the disk. The
+ * preload script gives it a bridge to the main process, which runs the shell
+ * itself, and the shell is always on.
  */
 import type { JSX } from '@solidjs/web';
 
@@ -12,6 +16,9 @@ import { invoke } from '@solidjs/web/server-functions';
 import { Match, Switch, createSignal, onSettled } from 'solid-js';
 
 import type { ShellTransport } from './shell-event';
+
+import { createIpcTransport } from './ipc-transport';
+import { shellBridge } from './shell-bridge';
 
 import { openShell, resizeShell, shellEnabled, writeShell } from '../../server/shell';
 import { TerminalShell } from './terminal-shell';
@@ -25,7 +32,7 @@ const SCROLLBACK = 5000;
  * Reaches the shell through the server functions. Aborting the signal ends
  * the request of `openShell`, and the server then stops the shell.
  */
-const TRANSPORT: ShellTransport = {
+const SERVER_TRANSPORT: ShellTransport = {
   open: (size, signal) => invoke(openShell, { signal }, size.cols, size.rows),
   resize: async (id, size) => {
     await resizeShell(id, size.cols, size.rows);
@@ -50,9 +57,14 @@ const ShellOff = (): JSX.Element => (
  * a notice when it does not, or when there is no server to ask.
  */
 const SystemShell = (): JSX.Element => {
-  const [availability, setAvailability] = createSignal<Availability>('checking');
+  const bridge = shellBridge();
+  const transport = bridge ? createIpcTransport(bridge) : SERVER_TRANSPORT;
+  const [availability, setAvailability] = createSignal<Availability>(bridge ? 'on' : 'checking');
 
   onSettled(() => {
+    if (bridge) {
+      return;
+    }
     shellEnabled().then(
       (enabled) => {
         setAvailability(enabled ? 'on' : 'off');
@@ -70,7 +82,7 @@ const SystemShell = (): JSX.Element => {
         <TerminalShell
           contentStyle={{ height: '18rem' }}
           options={{ scrollback: SCROLLBACK }}
-          transport={TRANSPORT}
+          transport={transport}
         />
       </Match>
       <Match when={availability() === 'off'}>
