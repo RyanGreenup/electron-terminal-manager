@@ -1,0 +1,212 @@
+/* Async virtualized tree. Timing comes from the motion tokens in theme.css,
+   so reduced motion shortens all of it. */
+
+.vtree-demo {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.vtree-scroller {
+  position: relative;
+  height: 24rem;
+  overflow: auto;
+  /* Rows move under the reader on purpose; don't let the browser fight it. */
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius);
+  box-shadow: var(--xs-shadow);
+}
+
+/* Rows are absolutely placed, so the tree is a fixed-height canvas. */
+.vtree {
+  position: relative;
+  display: block;
+  /* web.css sets width: 100%, which the margin would push past the edge. */
+  width: auto;
+  max-width: none;
+  margin: 0.25rem;
+  transition: height var(--ui-duration-slow) var(--ui-ease-out);
+}
+
+.vtree-layer {
+  position: absolute;
+  inset: 0.25rem 0.25rem auto;
+  pointer-events: none;
+}
+
+:is(.vtree-row, .vtree-more, .vtree-ghost) {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 30px;
+  transform: translateY(var(--y));
+}
+
+/* Live rows sit above rows that are arriving, which sit above ghosts, so
+   new rows appear from under their folder and old ones fold behind it. */
+.vtree-row {
+  z-index: 2;
+  background: var(--ui-background);
+  transition: transform var(--ui-duration-slow) var(--ui-ease-out),
+    opacity var(--ui-duration) var(--ui-ease-out);
+
+  &[data-fresh] {
+    z-index: 1;
+    transition-delay: var(--delay);
+    @starting-style {
+      transform: translateY(var(--from-y));
+      opacity: 0;
+    }
+  }
+}
+
+.vtree-ghost {
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ui-spacing) * 2);
+  padding-inline-start: calc(var(--ui-spacing) * 2 + (var(--tree-level) - 1) * var(--ui-spacing) * 4);
+  color: var(--ui-foreground);
+  white-space: nowrap;
+  animation: vtree-fold var(--ui-duration-slow) var(--ui-ease-in) forwards;
+
+  &:not([data-branch]) {
+    padding-inline-start: calc(var(--ui-spacing) * 4 + 1rem + (var(--tree-level) - 1) * var(--ui-spacing) * 4);
+  }
+  & svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--ui-muted-foreground);
+  }
+}
+
+@keyframes vtree-fold {
+  from { transform: translateY(var(--y)); opacity: 1; }
+  to { transform: translateY(var(--to-y)); opacity: 0; }
+}
+
+/* "Loading more" sits where the next child would, indented like a file. */
+.vtree-more {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ui-spacing) * 2);
+  padding-inline-start: calc(var(--ui-spacing) * 4 + 1rem + (var(--tree-level) - 1) * var(--ui-spacing) * 4);
+  color: var(--ui-muted-foreground);
+  font-size: 0.8125rem;
+  transition: transform var(--ui-duration-slow) var(--ui-ease-out),
+    opacity var(--ui-duration) var(--ui-ease-out);
+
+  &[data-fresh] {
+    @starting-style {
+      transform: translateY(var(--from-y));
+      opacity: 0;
+    }
+  }
+  & svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+  & [data-slot="button"] {
+    pointer-events: auto;
+    gap: 0.375rem;
+    height: 1.75rem;
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* The indicator stacks chevron, spinner and retry, and cross-fades between
+   them on the item's data-loading and data-failed. */
+.vtree [data-slot="tree-indicator"] {
+  display: inline-grid;
+
+  & > svg {
+    grid-area: 1 / 1;
+    transition: opacity var(--ui-duration) var(--ui-ease-out),
+      scale var(--ui-duration) var(--ui-ease-out);
+  }
+  & > :is([data-name="spinner"], [data-name="retry"]) {
+    opacity: 0;
+    scale: 0.6;
+  }
+  & > [data-name="spinner"] {
+    animation: vtree-spin 0.8s linear infinite;
+  }
+  &[data-loading] {
+    rotate: none;
+    & > [data-name="chevron"] { opacity: 0; scale: 0.6; }
+    & > [data-name="spinner"] { opacity: 1; scale: 1; }
+  }
+  &[data-failed] {
+    rotate: none;
+    color: var(--ui-destructive);
+    & > [data-name="chevron"] { opacity: 0; scale: 0.6; }
+    & > [data-name="retry"] { opacity: 1; scale: 1; }
+  }
+}
+
+.vtree-spin {
+  animation: vtree-spin 0.8s linear infinite;
+}
+
+@keyframes vtree-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* First load: shimmering placeholder rows. */
+.vtree-skeleton {
+  position: absolute;
+  inset: 0.25rem;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.vtree-skeleton-row {
+  height: 30px;
+  margin-inline-start: calc(0.5rem + mod(var(--i), 3) * 1rem);
+  width: calc(55% + mod(var(--i) * 17, 35) * 1%);
+  border-radius: var(--ui-radius);
+  background: linear-gradient(90deg, var(--muted) 0%, var(--accent) 40%,
+    color-mix(in oklab, var(--muted), var(--background) 60%) 50%, var(--muted) 60%) 0 0 / 300% 100%;
+  opacity: 0.8;
+  animation: vtree-shimmer 1.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+@keyframes vtree-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+.vtree-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  color: var(--ui-muted-foreground);
+}
+
+.vtree-status {
+  margin: 0;
+  color: var(--ui-muted-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.vtree-spin, .vtree [data-name="spinner"]) {
+    animation-duration: 2.4s;
+  }
+  .vtree-skeleton-row {
+    animation: none;
+  }
+}

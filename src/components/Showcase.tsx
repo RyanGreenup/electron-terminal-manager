@@ -4,6 +4,7 @@ import ChevronRightIcon from '@lucide/solid/icons/chevron-right';
 import FileIcon from '@lucide/solid/icons/file';
 import FolderIcon from '@lucide/solid/icons/folder';
 import FolderOpenIcon from '@lucide/solid/icons/folder-open';
+import AsyncVirtualTree from './AsyncVirtualTree';
 import {
   Accordion,
   AccordionHeader,
@@ -205,6 +206,14 @@ export default function Showcase() {
           <Tree aria-label="Project files" defaultExpanded={['src', 'src/components']}>
             <For each={files}>{(node) => <FileTreeItem node={node} />}</For>
           </Tree>
+        </Card>
+
+        <Card
+          title="Async Tree"
+          description="Folders load on first open and page in as you scroll an endless root. Only rows near the viewport render."
+          class="tall"
+        >
+          <AsyncVirtualTree />
         </Card>
 
         <Card title="Calendar" description="Pick a day from the month grid." class="tall">
